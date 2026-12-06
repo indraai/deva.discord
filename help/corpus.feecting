@@ -1,9 +1,14 @@
+// Discord Deva Corpus
+// Copyright ©2000-2026 Quinn Michaels; All rights reserved.
+// Owner Signature Required For Lawful Use.
+// Distributed under VLA:22597144110532540075 LICENSE.md
+// Sunday, December 6, 2026 - 10:46:38 AM PST
+
+::BEGIN:MAIN
 # {{agent.name}}
 
 {{profile}}
 
-talk: #algorithm file:public main:header
-talk: #security file:public main:header
-talk: #legal file:public main:header
+copyright: {{profile.copyright}}
 
-copyright: ©2025 Quinn Michaels
+::END:MAIN

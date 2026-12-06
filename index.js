@@ -1,5 +1,8 @@
-// Copyright (c)2025 Quinn Michaels
-//  Discord Deva
+// Discord Deva
+// Copyright ©2000-2026 Quinn Michaels; All rights reserved.
+// Owner Signature Required For Lawful Use.
+// Distributed under VLA:22597144110532540075 LICENSE.md
+// Sunday, December 6, 2026 - 10:46:38 AM PST
 
 import Deva from '@indra.ai/deva';
 import pkg from './package.json' with {type:'json'};
@@ -44,7 +47,7 @@ const commands = {
   indra: [icmd].map(command => command.toJSON()),
 };
 
-const DISCORD = new Deva({
+const DiscordDeva = new Deva({
   info,
   agent,
   vars,
@@ -268,70 +271,65 @@ const DISCORD = new Deva({
       });
     },
   },
+  async onReady(data, resolve) {
+    const { personal } = this.services();
+    this.vars.active_agent = personal[0].key;
+
+//     try {
+//       for (const acct of personal) {
+//         const {key, public_key, client_secret, client_id} = acct;
+//         this.vars.accts[key] = {};
+//         this.modules[key] ={
+//           rest: new REST({ version: '10' }).setToken(client_secret),
+//           client: new Client({intents:[
+//             GatewayIntentBits.Guilds,
+//         		GatewayIntentBits.GuildMessages,
+//         		GatewayIntentBits.MessageContent,
+//         		GatewayIntentBits.GuildMembers,
+//           ]}),
+// 
+//         }
+//         if (commands[key]) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands[key] });
+//         await this.modules[key].client.login(client_secret);
+// 
+//         this.modules[key].client.on('ready', ready => {
+//           return this.func.onDiscordReady({key,ready});
+//         });
+//         await this.modules[key].client.on('messageCreate', message => {
+//           return this.func.onDiscordMessage({key,message});
+//         });
+//         await this.modules[key].client.on('guildMemberAdd', member => {
+//           return this.func.onGuildMemberAdd({key,member});
+//         });
+//         await this.modules[key].client.on('error', err => {
+//           return this.func.onDiscordError({key,err});
+//         })
+//         await this.modules[key].client.on('warn', warn => {
+//           return this.func.onDiscordWarn({key,warn})
+//         });
+//         await this.modules[key].client.on('interactionCreate', async interaction => {
+//         	if (!interaction.isCommand()) return;
+//         	const { commandName } = interaction;
+//           if (this.func[commandName]) this.func[commandName](interaction);
+//         });
+//         this.prompt(`acct: ${key}`);
+//       }
+//     } catch (e) {
+//       return this.err(e, data);
+//     }
+    this.prompt(this.vars.messages.ready);
+    return resolve(data);
+  },
   async onExit(data) {
     try {
       for (const key in this.modules) {
         await this.modules[key].client.destroy();
       }
     } catch (e) {
-      return this.error(e, data);
+      return this.err(e, data);
     } finally {
       return data;
     }
   },
-  async onReady(data, resolve) {
-    const { personal } = this.security();
-    this.vars.active_agent = personal[0].key;
-
-    try {
-      for (const acct of personal) {
-        const {key,token,clientId} = acct;
-        this.vars.accts[key] = {};
-        this.modules[key] ={
-          rest: new REST({ version: '10' }).setToken(token),
-          client: new Client({intents:[
-            GatewayIntentBits.Guilds,
-        		GatewayIntentBits.GuildMessages,
-        		GatewayIntentBits.MessageContent,
-        		GatewayIntentBits.GuildMembers,
-          ]}),
-
-        }
-        if (commands[key]) await this.modules[key].rest.put(Routes.applicationCommands(clientId), { body: commands[key] });
-        await this.modules[key].client.login(token);
-
-        this.modules[key].client.on('ready', ready => {
-          return this.func.onDiscordReady({key,ready});
-        });
-        await this.modules[key].client.on('messageCreate', message => {
-          return this.func.onDiscordMessage({key,message});
-        });
-        await this.modules[key].client.on('guildMemberAdd', member => {
-          return this.func.onGuildMemberAdd({key,member});
-        });
-        await this.modules[key].client.on('error', err => {
-          return this.func.onDiscordError({key,err});
-        })
-        await this.modules[key].client.on('warn', warn => {
-          return this.func.onDiscordWarn({key,warn})
-        });
-        await this.modules[key].client.on('interactionCreate', async interaction => {
-        	if (!interaction.isCommand()) return;
-        	const { commandName } = interaction;
-          if (this.func[commandName]) this.func[commandName](interaction);
-        });
-        this.prompt(`acct: ${key}`);
-      }
-    } catch (e) {
-      return this.error(e);
-    } finally {
-      this.prompt(this.vars.messages.ready);
-      return resolve(data);
-    }
-  },
-  onError(err, data, reject) {
-    console.log('error \n', err);
-    return reject(err);
-  }
 });
-export default DISCORD
+export default DiscordDeva
