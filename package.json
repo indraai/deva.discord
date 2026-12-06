@@ -133,7 +133,7 @@
         "error": "💣 Discord Error!",
         "loggedout": "🛑 LOGGED OUT",
         "send": "📜 MESSAGE SENT",
-        "ready": "⭐️ READY!"
+        "ready": "💬 Discord Deva Ready"
       },
       "ask": {
         "max_tokens": 150,
