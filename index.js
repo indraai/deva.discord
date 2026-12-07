@@ -265,11 +265,27 @@ const DiscordDeva = new Deva({
   },
   methods: {
     send(packet) {
+      this.action('method', `send:${packet.id.uid}`); // set action method
       return this.func.send({
         key: packet.q.meta.params[2] || this.vars.active_agent,
         text: packet.q.text || false,
         room: packet.q.meta.params[1] || 'public',
       });
+    },
+    read(packet) {
+      this.action('method', `read:${packet.id.uid}`); // set action method
+    },
+    reply(packet) {
+      this.action('method', `reply:${packet.id.uid}`); // set action method
+    },
+    channels(packet) {
+      this.action('method', `channels:${packet.id.uid}`); // set action method
+    },
+    members(packet) {
+      this.action('method', `members:${packet.id.uid}`); // set action method
+    },
+    guild(packet) {
+      this.action('method', `guild:${packet.id.uid}`); // set action method
     },
   },
   async onReady(data, resolve) {
