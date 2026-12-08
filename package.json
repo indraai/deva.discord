@@ -58,7 +58,7 @@
     "url": "https://github.com/indraai/deva.discord/issues"
   },
   "dependencies": {
-    "@indra.ai/deva": "^1.68.12",
+    "@indra.ai/deva": "^1.68.13",
     "discord.js": "^14.28.1"
   },
   "homepage": "https://deva.world/devas/discord",
@@ -79,7 +79,7 @@
   },
   "engines": {
     "npm": ">=9.5.1",
-    "node": ">=22"
+    "node": ">=24.23.0"
   },
   "data": {
     "agent": {

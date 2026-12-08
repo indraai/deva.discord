@@ -305,10 +305,9 @@ const DiscordDeva = new Deva({
         		GatewayIntentBits.MessageContent,
         		GatewayIntentBits.GuildMembers,
           ]}),
-
         }
-        if (commands[key]) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands[key] });
-        await this.modules[key].client.login(token);
+
+// if (commands[key]) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands[key] });
 
         this.modules[key].client.on('clientReady', ready => {
           return this.func.onDiscordReady({key,ready});
@@ -330,6 +329,7 @@ const DiscordDeva = new Deva({
         	const { commandName } = interaction;
           if (this.func[commandName]) this.func[commandName](interaction);
         });
+        await this.modules[key].client.login(token);
         this.prompt(`acct: ${key}`);
       }
     } catch (e) {
