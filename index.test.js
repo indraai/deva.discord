@@ -23,7 +23,7 @@ const STAGES = ['start', 'enter', 'done', 'ready'];
 const TIERS = ['md5', 'sha256', 'sha512'];
 const KEY = 'testacct'; // fake account key
 const FAKE = {key: KEY, client_id: '000000000000000000', token: 'FAKE-TOKEN-NOT-REAL'}; // fake account, never a real login
-const FUNCS = ['say', 'emote', 'onDiscordMessage', 'onDiscordWarn', 'onDiscordError', 'onGuildMemberAdd', 'onDiscordReady', 'send', 'reply', 'veda'];
+const FUNCS = ['say', 'emote', 'onDiscordMessage', 'onDiscordWarn', 'onDiscordError', 'onGuildMemberAdd', 'onDiscordReady', 'send', 'reply', 'uid'];
 const METHODS = ['send', 'read', 'reply', 'channels', 'members', 'guild'];
 
 const digest = (data, algo) => createHash(algo).update(JSON.stringify(data)).digest('base64');

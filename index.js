@@ -38,9 +38,7 @@ const icmd = new SlashCommandBuilder().setName('uid').setDescription('Returns a 
 //               .setRequired(false);
 //   });
 
-const commands = {
-  indra: [icmd].map(command => command.toJSON()),
-};
+const commands = [icmd].map(command => command.toJSON());
 
 const DiscordDeva = new Deva({
   info,
@@ -56,7 +54,6 @@ const DiscordDeva = new Deva({
   deva: {},
   func: {
     async uid(interaction) {
-      console.log('hidding uid func', interaction);
       const uid = await this.question(`/uid`);
       await interaction.reply({ content: `\`\`\`\n${uid.a.text}\`\`\`` });
     },
@@ -252,8 +249,8 @@ const DiscordDeva = new Deva({
         		GatewayIntentBits.GuildMembers,
           ]}),
         }
-        this.prompt(client_id);
-        if (commands[key]) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands[key] });
+        
+        if (key === this.vars.active_agent) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands });
 
         this.modules[key].client.on('clientReady', ready => {
           return this.func.onDiscordReady({key,ready});
@@ -273,7 +270,7 @@ const DiscordDeva = new Deva({
         await this.modules[key].client.on('interactionCreate', async interaction => {
         	if (!interaction.isCommand()) return;
         	const { commandName } = interaction;
-          if (this.func[commandName]) this.func[commandName](interaction);
+          if (this.func[commandName]) await this.func[commandName](interaction).catch(err => this.error(err));
         });
         await this.modules[key].client.login(token);
         this.prompt(`acct: ${key}`);
