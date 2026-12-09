@@ -90,7 +90,7 @@ const DiscordDeva = new Deva({
       return;
     },
     onDiscordError(opts) {
-      console.error(opts.error);
+      console.error(opts.err);
       return;
     },
     onGuildMemberAdd(opts) {
@@ -109,10 +109,14 @@ const DiscordDeva = new Deva({
     },
     /***********
       func: send
-      params: opts [text,room]
-      describe: sends a message to a specified title room.
+      params: opts [key, text, room]
+      describe: sends text to every channel named room on the key account.
+        Converts @mentions, #rooms, and :emoji: in the text into Discord
+        references when they are found, and leaves unknown ones as written.
+        Waits for each channel send and returns vars.messages.send.
+        A failed send rejects back to the caller.
     ***********/
-    send(opts) {
+    async send(opts) {
       if (!opts) return;
       const {key, text, room} = opts;
       let _text = text;
@@ -125,33 +129,30 @@ const DiscordDeva = new Deva({
         hash: text ? text.match(/#\w*/g) : false,
       };
 
-      // strange things
-      return new Promise((resolve, reject) => {
-        channels.forEach((channel,key) => {
-          if (entities.mentions) entities.mentions.forEach(mention => {
-            const username = mention.replace(/@/g, '').toLowerCase();
-            const usernameReg = new RegExp(mention, 'g');
-            const member = channel.members.find(member => member.user.username === username);
-            if (member) _text = _text.replace(usernameReg, `${member.user.username} <@${member.user.id}>`);
-          });
-
-          if (entities.hash) entities.hash.forEach(hash => {
-            const room = hash.replace(/#/g, '').toLowerCase();
-            const roomReg = new RegExp(hash, 'g');
-            const refRoom = channel.guild.channels.cache.find(ch => ch.name === room);
-            if (refRoom) _text = _text.replace(roomReg, `<#${refRoom.id}>`);
-          });
-
-          if (entities.emoji) entities.emoji.forEach(emoji => {
-            const emj = emoji.replace(/:/g, '');
-            const emojiReg = new RegExp(emoji, 'g');
-            const refEmoji = channel.guild.emojis.cache.find(e => e.name === emj);
-            if (refEmoji) _text = _text.replace(emojiReg, `<:${emj}:${refEmoji.id}>`);
-          });
-          channel.send(_text).catch(reject);
-        })
-        return resolve(this.vars.messages.sent)
-      });
+      for (const channel of channels.values()) {
+        if (entities.mentions) entities.mentions.forEach(mention => {
+          const username = mention.replace(/@/g, '').toLowerCase();
+          const usernameReg = new RegExp(mention, 'g');
+          const member = channel.members.find(member => member.user.username === username);
+          if (member) _text = _text.replace(usernameReg, `${member.user.username} <@${member.user.id}>`);
+        });
+        
+        if (entities.hash) entities.hash.forEach(hash => {
+          const room = hash.replace(/#/g, '').toLowerCase();
+          const roomReg = new RegExp(hash, 'g');
+          const refRoom = channel.guild.channels.cache.find(ch => ch.name === room);
+          if (refRoom) _text = _text.replace(roomReg, `<#${refRoom.id}>`);
+        });
+        
+        if (entities.emoji) entities.emoji.forEach(emoji => {
+          const emj = emoji.replace(/:/g, '');
+          const emojiReg = new RegExp(emoji, 'g');
+          const refEmoji = channel.guild.emojis.cache.find(e => e.name === emj);
+          if (refEmoji) _text = _text.replace(emojiReg, `<:${emj}:${refEmoji.id}>`);
+        });
+        await channel.send(_text);
+      }
+      return this.vars.messages.send;
     },
 
     /**************
