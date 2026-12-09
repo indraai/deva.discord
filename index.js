@@ -31,18 +31,12 @@ const info = {
 
 import {Client, EmbedBuilder, REST, Routes, SlashCommandBuilder, GatewayIntentBits} from 'discord.js';
 
-const icmd = new SlashCommandBuilder().setName('veda').setDescription('Retrieve the Vedas')
-  .addStringOption(opt => {
-    return opt.setName('book')
-              .setDescription('Get a book from the Vedas.')
-              .setRequired(false);
-  })
-  .addStringOption(opt => {
-    return opt.setName('view')
-              .setDescription('View a hymn from the Vedas.')
-              .setRequired(false);
-  });
-
+const icmd = new SlashCommandBuilder().setName('uid').setDescription('Returns a new UID.')
+//   .addStringOption(opt => {
+//     return opt.setName('json')
+//               .setDescription('Return JSON format with UID.')
+//               .setRequired(false);
+//   });
 
 const commands = {
   indra: [icmd].map(command => command.toJSON()),
@@ -61,6 +55,13 @@ const DiscordDeva = new Deva({
   modules: {},
   deva: {},
   func: {
+    async uid(interaction) {
+      console.log('hidding uid func', interaction);
+      const uid = await this.question(`/uid`);
+      await interaction.reply({ content: `\`\`\`\n${uid.a.text}\`\`\`` });
+    },
+    
+    
     /***********
       func: say(packet)
       params: packet.data
@@ -206,62 +207,6 @@ const DiscordDeva = new Deva({
       });
     },
 
-    /***********
-      func: hymn
-      params: interaction
-      describe: async hymn function relays an interaction to call a hymn from the vedas deva.
-    ***********/
-    async veda(interaction) {
-      const book = interaction.options.getString('book');
-      const view = interaction.options.getString('view');
-      let text;
-      let question = `#veda books`;
-      if (book) question = `#veda book ${book}`;
-      else if (view) question = `#veda view ${view}`;
-
-      const item = await this.question(question);
-      const {data} = item.a;
-      if (view) {
-        text = [
-          `**${data.title}**`,
-          data.feecting.replace(/p\:/g, '\n')
-        ].join('\n');
-      }
-      else if (book) {
-        text = data.map((itm,idx) => {
-          return `${itm.key} - ${itm.title}`;
-        }).join('\n');
-      }
-      else {
-        text = data.map((itm,idx) => {
-          const mk = idx + 1;
-          return `${itm.key} - ${itm.title}`;
-        }).join('\n')
-      }
-      const dropoff = 1500
-      if (text.length < dropoff) {
-        await interaction.reply({ content:text, ephemeral: false });
-      }
-      else {
-        // here we have to split the message into 2000 character lines
-        const replies = [];
-        let temp = [];
-        let t = 0;
-        text.split('\n').forEach((itm,idx) => {
-          t = t + itm.length;
-          if (t < dropoff) {
-            temp.push(itm);
-          }
-          else {
-            replies.push(temp.join('\n'));
-            t = itm.length;
-            temp = [];
-            temp.push(itm);
-          }
-        });
-        await interaction.reply({ content:replies[0], ephemeral: false });
-      }
-    },
 
   },
   methods: {
@@ -307,8 +252,8 @@ const DiscordDeva = new Deva({
         		GatewayIntentBits.GuildMembers,
           ]}),
         }
-
-// if (commands[key]) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands[key] });
+        this.prompt(client_id);
+        if (commands[key]) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands[key] });
 
         this.modules[key].client.on('clientReady', ready => {
           return this.func.onDiscordReady({key,ready});
