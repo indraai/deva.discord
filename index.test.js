@@ -368,12 +368,12 @@ test('func.reply answers with the error message when the question fails', async 
 	room.guild.members = {cache: new Collection()};
 	const message = {content: 'hello', author: {globalName: 'Quinn'}, mentions: {}, channel: room, reply: async text => replies.push(text)};
 	const origQ = DISCORD.question;
-	const origE = DISCORD.error;
+	const origE = DISCORD.err;
 	const errors = [];
 	DISCORD.question = async () => {
 		throw new Error('ask-fail');
 	};
-	DISCORD.error = err => errors.push(err.message);
+	DISCORD.err = err => errors.push(err.message);
 	try {
 		DISCORD.func.reply({key: KEY, message});
 		await new Promise(resolve => setImmediate(resolve));
@@ -381,7 +381,7 @@ test('func.reply answers with the error message when the question fails', async 
 		assert.deepEqual(errors, ['ask-fail']);
 	} finally {
 		DISCORD.question = origQ;
-		DISCORD.error = origE;
+		DISCORD.err = origE;
 	}
 });
 
