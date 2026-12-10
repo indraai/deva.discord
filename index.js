@@ -258,25 +258,19 @@ const DiscordDeva = new Deva({
 
         this.modules[key].client.on('clientReady', ready => {
           return this.func.onDiscordReady({key,ready});
-        });
-        await this.modules[key].client.on('messageCreate', message => {
+        }).on('messageCreate', message => {
           return this.func.onDiscordMessage({key,message});
-        });
-        await this.modules[key].client.on('guildMemberAdd', member => {
+        }).on('guildMemberAdd', member => {
           return this.func.onGuildMemberAdd({key,member});
-        });
-        await this.modules[key].client.on('error', err => {
+        }).on('error', err => {
           return this.func.onDiscordError({key,err});
-        })
-        await this.modules[key].client.on('warn', warn => {
+        }).on('warn', warn => {
           return this.func.onDiscordWarn({key,warn})
-        });
-        await this.modules[key].client.on('interactionCreate', async interaction => {
+        }).on('interactionCreate', async interaction => {
         	if (!interaction.isCommand()) return;
         	const { commandName } = interaction;
           if (this.func[commandName]) await this.func[commandName](interaction).catch(err => this.err(err));
-        });
-        await this.modules[key].client.login(token);
+        }).login(token);
         this.prompt(`acct: ${key}`);
       }
     } catch (e) {
