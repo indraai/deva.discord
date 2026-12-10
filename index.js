@@ -204,7 +204,7 @@ const DiscordDeva = new Deva({
         opts.message.reply(chat.a.data.chat.text);
       }).catch(err => {
         opts.message.reply(this.vars.messages.error);
-        this.error(err, opts);
+        this.err(err, opts);
       });
     },
 
@@ -254,7 +254,7 @@ const DiscordDeva = new Deva({
           ]}),
         }
         
-        if (key === this.vars.active_agent) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands }).catch(e => this.error(e));
+        if (key === this.vars.active_agent) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands }).catch(e => this.err(e));
 
         this.modules[key].client.on('clientReady', ready => {
           return this.func.onDiscordReady({key,ready});
@@ -274,7 +274,7 @@ const DiscordDeva = new Deva({
         await this.modules[key].client.on('interactionCreate', async interaction => {
         	if (!interaction.isCommand()) return;
         	const { commandName } = interaction;
-          if (this.func[commandName]) await this.func[commandName](interaction).catch(err => this.error(err));
+          if (this.func[commandName]) await this.func[commandName](interaction).catch(err => this.err(err));
         });
         await this.modules[key].client.login(token);
         this.prompt(`acct: ${key}`);
