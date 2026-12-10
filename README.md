@@ -2,7 +2,7 @@
 
 [![npm](https://img.shields.io/npm/v/@indra.ai/deva.discord)](https://www.npmjs.com/package/@indra.ai/deva.discord) [![Tests](https://github.com/indraai/deva.discord/actions/workflows/test.yml/badge.svg)](https://github.com/indraai/deva.discord/actions/workflows/test.yml)
 
-Discord Deva connects Deva.world agents to the Deva.world Discord server. Its agent key is `discord`. Per-project rooms are planned for Code Jams. In `onReady` it builds a discord.js client for each Discord account in the services feature and logs in with that account's token. The `send` method posts text to a named room on an account with `#discord send:<room>:<account> <text>`, and `func.send` turns `@mentions`, `#rooms`, and `:emoji:` in the text into Discord references. When someone else mentions the bot, `func.reply` asks `#<account key> ask` and replies with the answer, and the `/veda` slash command is handled by `func.veda`.
+Discord Deva connects Deva.world agents to the Deva.world Discord server. Its agent key is `discord`. Per-project rooms are planned for Code Jams. In `onReady` it builds a discord.js client for each Discord account in the services feature and logs in with that account's token. The `send` method posts text to a named room on an account with `#discord send:<room>:<account> <text>`, and `func.send` turns `@mentions`, `#rooms`, and `:emoji:` in the text into Discord references. When someone else mentions the bot, `func.reply` asks `#<account key> ask` and replies with the answer, and the `/uid` slash command is handled by `func.uid`.
 
 ## Requirements
 
@@ -104,7 +104,7 @@ If the agent license check fails, Deva Core prompts the message, stops the Deva,
 
 ## Methods
 
-`index.js` sets six methods: `send`, `read`, `reply`, `channels`, `members`, and `guild`. Deva Core routes a question to them from another Deva, so `#discord send:<room>:<account> <text>` calls `send`. The parameter block is split on `:`, so `params[0]` is the method, `params[1]` is the room, and `params[2]` is the account key. The text after the first space is `packet.q.text`.
+`index.js` sets six methods: `send`, `read`, `reply`, `channels`, `members`, and `guild`. Deva Core routes a question to them from another Deva, so `#discord send:<room>:<account> <text>` calls `send`. The parameter block is split on `:`, so `params[0]` is the method, `params[1]` is the room, and `params[2]` is the account key. The text after the second space, past the parameter block, is packet.q.text.
 
 | Method | What it does |
 | --- | --- |
@@ -130,7 +130,7 @@ await DiscordDeva.question('#discord send:main:example-bot hello from the exampl
 | `say(data)` | Reads `data.pattern.matched[1]`. If there is no text it resolves `NOTHING TO SEND`. Otherwise it calls `this.func.send({text, room: 'public'})` without waiting for it and returns `undefined`. |
 | `emote(data)` | Returns `this.func.say(data)`. |
 | `reply(opts)` | Replies to a Discord message. It rewrites `<#id>` channel references and `<@id>` member references in the message as `#name` and `@name`, sends typing, calls `this.prompt(msg)`, and asks `#<key> ask Responding in 150 words or less write <msg>` with a header, `You are talking with @<author> in room #<channel> about <topic>`. It replies with `chat.a.data.chat.text`. If the question fails, it replies with `vars.messages.error` (`💣 Discord Error!`) and calls `this.error(err, opts)`. |
-| `veda(interaction)` | Handles the `/veda` slash command. It asks `#veda books`, or `#veda book <book>` or `#veda view <view>` when those options are given. A view is answered as the title in bold and the Feecting text with `p:` turned into line breaks. A book list or the books list is answered as `<key> - <title>` lines. Text under 1500 characters is sent as one reply. Longer text is split into chunks of lines, and only the first chunk is sent with `interaction.reply`. |
+| uid(interaction) | Handles the /uid slash command. It asks /uid and replies with the new UID in a code block. |
 | `onDiscordReady(opts)` | Stores the bot's `id`, `username`, `discriminator`, and `displayAvatarURL` in `this.vars.accts[key]`. |
 | `onDiscordMessage(opts)` | Looks at the users mentioned in the message. When a mentioned user has the bot's username and discriminator and is not the author, it calls `func.reply(opts)`. It resolves `true`. |
 | `onDiscordError(opts)` | Calls `console.error(opts.err)` and returns. |
@@ -170,7 +170,8 @@ The comment block in `index.js`:
 
 Each client is created with four gateway intents: `Guilds`, `GuildMessages`, `MessageContent`, and `GuildMembers`.
 
-The `/veda` slash command is built at the top of `index.js` with `SlashCommandBuilder`, with the optional string options `book` and `view`. The line that registers it with Discord, `this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands[key] })`, is commented out.
+The `/uid` slash command is built at the top of index.js with `SlashCommandBuilder`. In `onReady` the active agent registers it with Discord through `this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands })`.
+
 
 ## Help
 
@@ -183,7 +184,7 @@ Help lives in Feecting files. `help/main.feecting` is the main help page, with t
 | Name | Kind | What it does |
 | --- | --- | --- |
 | `send`, `read`, `reply`, `channels`, `members`, `guild` | methods | The `#discord` commands. `send` is live, and the others are coming next. |
-| `send`, `say`, `emote`, `reply`, `veda` | func | Sending, replying, and the `/veda` slash command. |
+| `send`, `say`, `emote`, `reply`, `veda` | func | Sending, replying, and the /uid slash command. |
 | `onDiscordReady`, `onDiscordMessage`, `onDiscordError`, `onDiscordWarn`, `onGuildMemberAdd` | func | The discord.js event handlers. |
 | `translate`, `parse`, `process` | utils | Each returns its input trimmed. |
 | `onReady` | lifecycle | Reads `this.services().personal`, builds a `REST` and a `Client` per account in `this.modules`, attaches the listeners, logs in, and prompts `💬 Discord Deva Ready > VLA:22597144110532540075`. If building or logging in throws, it returns `this.err(e, data)`. |
@@ -221,7 +222,6 @@ The `test` script is `node --test`. The tests use only `node:test` and `node:ass
 - func.say sends the matched text to the public room and answers when empty
 - func.reply asks the deva with mentions cleaned up and replies with the answer
 - func.reply answers with the error message when the question fails
-- func.veda lists books, a book and a hymn from the vedas deva
 - onDiscordWarn and onGuildMemberAdd do nothing and onDiscordError does not throw
 - help main file is served from the help folder
 - stop destroys every discord client and leaves the Deva offline
@@ -230,7 +230,7 @@ The `test` script is `node --test`. The tests use only `node:test` and `node:ass
 
 | File | What it holds |
 | --- | --- |
-| `index.js` | The Discord Deva: the `/veda` slash command, utils, the funcs, the six methods, and the `onReady` and `onExit` hooks. |
+| `index.js` | The Discord Deva: the `/uid` slash command, utils, the funcs, the six methods, and the `onReady` and `onExit` hooks. |
 | `package.json` | Package info, the package VLA, and the agent and vars data under `data`. |
 | `help/main.feecting` | The main help page and the license block. |
 | `help/corpus.feecting` | The help corpus. |
