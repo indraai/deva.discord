@@ -68,7 +68,11 @@ const DiscordDeva = new Deva({
       const {state,pattern} = data;
       let text = pattern.matched[1] ? pattern.matched[1] : false;
       if (!text) return Promise.resolve('NOTHING TO SEND');
-      this.func.send({text,room:'public'});
+      return this.func.send({
+        key:this.vars.active_agent,
+        text,
+        room:'public'
+      });
     },
     emote(data) {
       return this.func.say(data);
@@ -250,7 +254,7 @@ const DiscordDeva = new Deva({
           ]}),
         }
         
-        if (key === this.vars.active_agent) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands });
+        if (key === this.vars.active_agent) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands }).catch(e => this.error(e));
 
         this.modules[key].client.on('clientReady', ready => {
           return this.func.onDiscordReady({key,ready});

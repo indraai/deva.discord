@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {Client, Collection} from 'discord.js';
+import {Client, Collection, REST} from 'discord.js';
 import Deva from '@indra.ai/deva';
 import core from '@indra.ai/deva/package.json' with {type:'json'};
 import pkg from './package.json' with {type:'json'};
@@ -128,6 +128,7 @@ const withMutedLog = async fn => {
 
 // the only login in this file is this stub, so nothing reaches discord.
 const login = mock.method(Client.prototype, 'login', async () => 'stubbed-login');
+const register = mock.method(REST.prototype, 'put', async () => []);
 let destroyed = 0;
 const destroy = mock.method(Client.prototype, 'destroy', async () => {
 	destroyed++;
@@ -137,6 +138,7 @@ after(async () => {
 	if (DISCORD._active) await DISCORD.stop();
 	login.mock.restore();
 	destroy.mock.restore();
+	register.mock.restore();
 });
 
 test('discord builds as a Deva and waits offline before init', async () => {
@@ -250,16 +252,16 @@ test('onDiscordMessage replies only when the bot is mentioned by someone else', 
 test('interactionCreate runs a matching func and ignores everything else', () => {
 	const c = DISCORD.modules[KEY].client;
 	const seen = [];
-	const orig = DISCORD.func.veda;
-	DISCORD.func.veda = interaction => seen.push(interaction.commandName);
+	const orig = DISCORD.func.uid;
+	DISCORD.func.uid = interaction => seen.push(interaction.commandName);
 	try {
-		c.emit('interactionCreate', {isCommand: () => false, commandName: 'veda'});
+		c.emit('interactionCreate', {isCommand: () => false, commandName: 'uid'});
 		c.emit('interactionCreate', {isCommand: () => true, commandName: 'nothere'});
 		assert.deepEqual(seen, [], 'not a command and unknown command are ignored');
-		c.emit('interactionCreate', {isCommand: () => true, commandName: 'veda'});
-		assert.deepEqual(seen, ['veda'], 'veda command reaches func.veda');
+		c.emit('interactionCreate', {isCommand: () => true, commandName: 'uid'});
+		assert.deepEqual(seen, ['uid'], 'uid command reaches func.uid');
 	} finally {
-		DISCORD.func.veda = orig;
+		DISCORD.func.uid = orig;
 	}
 });
 
@@ -323,7 +325,7 @@ test('func.say sends the matched text to the public room and answers when empty'
 	try {
 		assert.equal(await DISCORD.func.say({pattern: {matched: ['', false]}}), 'NOTHING TO SEND');
 		DISCORD.func.say({pattern: {matched: ['say hello', 'hello']}});
-		assert.deepEqual(calls, [{text: 'hello', room: 'public'}]);
+		assert.deepEqual(calls, [{key: KEY, text: 'hello', room: 'public'}]);
 	} finally {
 		DISCORD.func.send = orig;
 	}
@@ -383,44 +385,19 @@ test('func.reply answers with the error message when the question fails', async 
 	}
 });
 
-test('func.veda lists books, a book and a hymn from the vedas deva', async () => {
+test('func.uid asks /uid and replies with the uid in a code block', async () => {
 	const origQ = DISCORD.question;
 	const asked = [];
-	let data;
 	DISCORD.question = async text => {
 		asked.push(text);
-		return {a: {data}};
+		return {a: {text: '12345678901234567890'}};
 	};
-	const interaction = (book, view) => {
-		const out = {replies: []};
-		out.options = {getString: name => (name === 'book' ? book : view)};
-		out.reply = async r => out.replies.push(r);
-		return out;
-	};
+	const replies = [];
+	const interaction = {isCommand: () => true, commandName: 'uid', reply: async r => replies.push(r)};
 	try {
-		data = [{key: 'rig', title: 'Rig Veda'}, {key: 'sama', title: 'Sama Veda'}];
-		let i = interaction(null, null);
-		await DISCORD.func.veda(i);
-		assert.equal(asked.at(-1), '#veda books');
-		assert.deepEqual(i.replies, [{content: 'rig - Rig Veda\nsama - Sama Veda', ephemeral: false}]);
-
-		i = interaction('rig', null);
-		await DISCORD.func.veda(i);
-		assert.equal(asked.at(-1), '#veda book rig');
-		assert.equal(i.replies[0].content, 'rig - Rig Veda\nsama - Sama Veda');
-
-		data = {title: 'Hymn One', feecting: 'p:first p:second'};
-		i = interaction(null, '1.1');
-		await DISCORD.func.veda(i);
-		assert.equal(asked.at(-1), '#veda view 1.1');
-		assert.equal(i.replies[0].content, '**Hymn One**\n\nfirst \nsecond');
-
-		data = Array.from({length: 200}, (_, n) => ({key: `k${n}`, title: 'a long title for splitting'}));
-		i = interaction(null, null);
-		await DISCORD.func.veda(i);
-		const full = data.map(itm => `${itm.key} - ${itm.title}`).join('\n');
-		assert.ok(i.replies[0].content.length > 0 && i.replies[0].content.length < full.length, 'long lists are cut to the first page');
-		assert.equal(i.replies.length, 1, 'only the first page is sent');
+		await DISCORD.func.uid(interaction);
+		assert.deepEqual(asked, ['/uid'], 'func.uid asks /uid');
+		assert.deepEqual(replies, [{content: '```\n12345678901234567890```'}], 'replies with the uid in a code block');
 	} finally {
 		DISCORD.question = origQ;
 	}
