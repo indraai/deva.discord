@@ -166,7 +166,7 @@ The comment block in `index.js`:
 | `guildMemberAdd` | `func.onGuildMemberAdd({key, member})` |
 | `error` | `func.onDiscordError({key, err})` |
 | `warn` | `func.onDiscordWarn({key, warn})` |
-| `interactionCreate` | Ignores interactions that are not commands. For a command whose name matches a func, such as `veda`, it calls `this.func[commandName](interaction)`. |
+| `interactionCreate` | Ignores interactions that are not commands. For a command whose name matches a func, such as `uid`, it calls `this.func[commandName](interaction)`. |
 
 Each client is created with four gateway intents: `Guilds`, `GuildMessages`, `MessageContent`, and `GuildMembers`.
 
@@ -184,7 +184,7 @@ Help lives in Feecting files. `help/main.feecting` is the main help page, with t
 | Name | Kind | What it does |
 | --- | --- | --- |
 | `send`, `read`, `reply`, `channels`, `members`, `guild` | methods | The `#discord` commands. `send` is live, and the others are coming next. |
-| `send`, `say`, `emote`, `reply`, `veda` | func | Sending, replying, and the /uid slash command. |
+| `send`, `say`, `emote`, `reply`, `uid` | func | Sending, replying, and the /uid slash command. |
 | `onDiscordReady`, `onDiscordMessage`, `onDiscordError`, `onDiscordWarn`, `onGuildMemberAdd` | func | The discord.js event handlers. |
 | `translate`, `parse`, `process` | utils | Each returns its input trimmed. |
 | `onReady` | lifecycle | Reads `this.services().personal`, builds a `REST` and a `Client` per account in `this.modules`, attaches the listeners, logs in, and prompts `💬 Discord Deva Ready > VLA:22597144110532540075`. If building or logging in throws, it returns `this.err(e, data)`. |
