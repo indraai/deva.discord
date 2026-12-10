@@ -256,7 +256,7 @@ const DiscordDeva = new Deva({
         
         if (key === this.vars.active_agent) await this.modules[key].rest.put(Routes.applicationCommands(client_id), { body: commands }).catch(e => this.err(e));
 
-        this.modules[key].client.on('clientReady', ready => {
+        await this.modules[key].client.on('clientReady', ready => {
           return this.func.onDiscordReady({key,ready});
         }).on('messageCreate', message => {
           return this.func.onDiscordMessage({key,message});
